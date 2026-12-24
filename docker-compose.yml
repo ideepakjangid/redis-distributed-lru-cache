@@ -1,0 +1,107 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: lru-cache-redis
+    command:
+      - redis-server
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - noeviction
+      - --appendonly
+      - 'no'
+      - --save
+      - ''
+      - --tcp-backlog
+      - '511'
+      - --timeout
+      - '0'
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - lru-net
+
+  cache-node-1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lru-cache-node-1
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      INSTANCE_ID: node-1
+      LOG_LEVEL: info
+      LOG_PRETTY: 'false'
+      REDIS_URL: redis://redis:6379
+      CACHE_NAMESPACE: lru_cache
+      CACHE_MAX_ENTRIES: '10000'
+      CACHE_DEFAULT_TTL_MS: '300000'
+      LOCK_TTL_MS: '10000'
+    ports:
+      - '3001:3000'
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - lru-net
+
+  cache-node-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lru-cache-node-2
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      INSTANCE_ID: node-2
+      LOG_LEVEL: info
+      LOG_PRETTY: 'false'
+      REDIS_URL: redis://redis:6379
+      CACHE_NAMESPACE: lru_cache
+      CACHE_MAX_ENTRIES: '10000'
+      CACHE_DEFAULT_TTL_MS: '300000'
+      LOCK_TTL_MS: '10000'
+    ports:
+      - '3002:3000'
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - lru-net
+
+  cache-node-3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lru-cache-node-3
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      INSTANCE_ID: node-3
+      LOG_LEVEL: info
+      LOG_PRETTY: 'false'
+      REDIS_URL: redis://redis:6379
+      CACHE_NAMESPACE: lru_cache
+      CACHE_MAX_ENTRIES: '10000'
+      CACHE_DEFAULT_TTL_MS: '300000'
+      LOCK_TTL_MS: '10000'
+    ports:
+      - '3003:3000'
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - lru-net
+
+networks:
+  lru-net:
+    driver: bridge

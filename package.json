@@ -1,0 +1,47 @@
+{
+  "name": "shared-distributed-lru-cache",
+  "version": "1.0.0",
+  "description": "Production-oriented shared distributed LRU cache built with TypeScript, Node.js, Express, and Redis (no L1 in-memory cache).",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && npm run copy:lua",
+    "copy:lua": "node -e \"const fs=require('node:fs'); fs.mkdirSync('dist/redis/lua',{recursive:true}); fs.cpSync('src/redis/lua','dist/redis/lua',{recursive:true});\"",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:watch": "vitest",
+    "load-test": "tsx scripts/load-test.ts"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pino": "^9.7.0",
+    "pino-http": "^10.5.0",
+    "redis": "^5.0.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.26.0",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.0",
+    "eslint": "^9.26.0",
+    "eslint-config-prettier": "^10.1.5",
+    "pino-pretty": "^13.0.0",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.0",
+    "vitest": "^3.1.4"
+  }
+}
