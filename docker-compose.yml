@@ -7,7 +7,7 @@ services:
       - --maxmemory
       - 256mb
       - --maxmemory-policy
-      - noeviction
+      - allkeys-lru
       - --appendonly
       - 'no'
       - --save
